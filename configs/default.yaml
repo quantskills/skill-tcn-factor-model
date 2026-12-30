@@ -1,0 +1,48 @@
+project:
+  output_root: outputs
+
+data:
+  path: data/factors.parquet
+  date_column: date
+  ticker_column: ticker
+  label_column: label
+  factor_prefix: factor_
+  feature_count: 160
+  standardize: true
+
+split:
+  development_start: "2016-01-11"
+  development_end: "2024-12-31"
+  valid_start: "2025-01-02"
+  valid_end: "2025-06-13"
+  oos_start: "2025-07-01"
+  oos_end: "2026-11-02"
+
+model:
+  seeds: [42, 2026, 20260730]
+  sample_batch_size: 8192
+  epochs: 80
+  refit_epochs: 80
+  learning_rate: 0.001
+  weight_decay: 0.00001
+  dropout: 0.10
+  history_window: 60
+  tcn_channels: 64
+  tcn_kernel_size: 3
+  tcn_dilations: [1, 2, 4, 8, 16]
+  hidden_dims: [256, 128]
+
+
+backtest:
+  enabled: false
+  topn: [50, 200, 500]
+  native_command: []
+  # Example:
+  # native_command:
+  #   - /path/to/python
+  #   - /path/to/curve319_native_replay.py
+  #   - native
+  #   - --input-file
+  #   - "{signal}"
+  #   - --output-dir
+  #   - "{output}"

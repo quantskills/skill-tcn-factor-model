@@ -1,8 +1,6 @@
+.venv/
 __pycache__/
-*.pyc
-.DS_Store
-# Git 卫生:原始导出与大数据不入库
-*.parquet
-prices/
-real_runs/
-sources/
+*.py[cod]
+outputs/
+*.log
+.pytest_cache/

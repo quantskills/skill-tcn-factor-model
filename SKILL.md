@@ -1,48 +1,62 @@
 ---
-name: skill-template
-description: A canonical QuantSkills skill template for authoring portable, catalog-contract v2 skill projects across Cursor, Claude Code, Codex, Hermes, and OpenClaw. Use when creating or migrating a QuantSkills skill repository.
+name: skill-tcn-factor-model
+description: Use when running reproducible cross-sectional factor experiments with a tcn model, fixed preprocessing, seed ensembles, OOS evaluation, and TopN backtests.
 quantSkills:
   schema_version: 2.0.0
   organization: quantskills
   organization_url: https://github.com/quantskills
-  repository: skill-template
-  repository_url: https://github.com/quantskills/skill-template
+  repository: skill-tcn-factor-model
+  repository_url: https://github.com/quantskills/skill-tcn-factor-model
   project_type: skill
   license: GPL-3.0-only
-  maintainer: abgyjaguo
-  collection: infrastructure
-  catalog: {category: "10", subcategory: 10.skill-template}
-  workflow: {primary_stage: orchestration, workflow_stages: [orchestration]}
-  tags: [template, skill-authoring]
-  requires: []
-  summary_zh: 用于创建可移植 QuantSkills 技能项目的规范模板。
-  summary_en: Canonical template for portable QuantSkills skill projects.
+  maintainer: community
+  collection: research-models
+  catalog:
+    category: '06'
+    subcategory: 06.statistical-ml-models
+  workflow:
+    primary_stage: modeling
+    workflow_stages: [modeling, backtesting, evaluation]
+  tags: [tcn, deep-learning, factor-model, oos-backtest]
+  summary_en: Run reproducible cross-sectional factor experiments with a tcn model, seed ensembles, OOS evaluation, and TopN backtests.
+  summary_zh: 按股票因果组窗，用扩张卷积预测截面得分并验证历史信息增益。
   status: active
-  validation_level: runnable
-  maintainer_type: community
   platforms: [cursor, claude-code, codex, hermes, openclaw]
-  interface: {mode: not-applicable, reason: orchestration-only}
+  maintainer_type: community
+  requires: []
+  interface:
+    mode: hybrid
+    envelope: {name: quantskills-envelope, version: 1.0.0}
+    inputs: []
+    outputs: [{profile: model-artifact, version: 1.0.0}]
+    adapters: []
+  validation_level: runnable
 ---
 
-# QuantSkills Skill Template
+# tcn Factor Model
 
-Use this repository as the canonical starting point for a portable QuantSkills skill.
+Use this Skill for reproducible cross-sectional factor-model research using **tcn**.
 
-## Authoring boundary
+Use the native Parquet input and YAML configuration. Export `model_artifact.json` (model-artifact 1.0.0) and reload `models/bundle.json` with its seed checkpoints. Build windows per ticker on demand, using preceding rows across split boundaries.
 
-- Keep secrets and private datasets out of the repository.
-- Cite upstream sources and preserve required licenses when adapting material.
-- For quantitative projects, disclose data sources, assumptions, parameters, limitations, risk boundaries, and research-only status. Never promise returns or present output as investment advice.
-- The root declaration describes this `skill-template` repository. A copy-ready factor-evaluation declaration is in `references/declaration-example.yml`.
+## Research disclosure
 
-## Optional qsh-form
+- Data source: use authorized point-in-time panels and record their provenance.
+- Assumptions: features are available at the scoring date. Supply label_end_column for forward labels to check maturity.
+- Parameters: preserve feature order, split bounds, model settings, seeds and preprocessing statistics.
+- Limitations: TopN label returns omit execution constraints and costs. Synthetic tests verify behavior only.
+- Risk boundary: quantitative research and education only; not investment advice or a return guarantee.
 
-The `qsh-form` block below is an optional UI enhancement. It is independent of catalog data-interface compatibility; removing it keeps this template contract-valid.
+## Workflow
 
-```json qsh-form
-{"version":1,"task":{"placeholder":"Describe the research task","required":true},"fields":[],"prompt_template":"Handle this task: {{task}}. Attachments: {{#attachments}}"}
-```
+1. Validate configs/default.yaml.
+2. Run scripts/validate_input.py.
+3. Fit imputation and standardization on development rows only.
+4. Train seeds 42, 2026, and 20260730.
+5. Refit on development plus validation labels before OOS prediction.
+6. Average seed predictions by date and ticker.
+7. Write Top50, Top200, and Top500 reports.
+8. Run the configured native backtest when enabled.
 
-## References
-
-Use `references/source_boundary.md` for source boundaries.
+Read `references/data-contract.md`, `references/validation.md`, and
+`references/risk-disclosure.md` before changing the protocol.
